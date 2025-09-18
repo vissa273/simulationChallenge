@@ -1,0 +1,1484 @@
+---
+title: "Simulation Challenge"
+subtitle: "Generative Models and Monte Carlo Simulation"
+format:
+  html: default
+  pdf: default
+execute:
+  echo: true
+  eval: true
+---
+
+# 🎲 Simulation Challenge - Monte Carlo Analysis
+
+## Challenge Overview
+
+**Your Mission:** Create a comprehensive Quarto document that simulates one or two investment strategies, analyzes the results, and demonstrates your ability to present counter-intuitive findings compellingly. Then render the document to HTML and deploy it via GitHub Pages from a new repository called "simulationChallenge."
+
+::: {.callout-warning}
+## ⚠️ AI Partnership Required
+
+This challenge pushes boundaries intentionally. You'll tackle problems that normally require weeks of study, but with Cursor AI as your partner (and your brain keeping it honest), you can accomplish more than you thought possible.
+
+**The new reality:** The four stages of competence are Ignorance → Awareness → Learning → Mastery. AI lets us produce Mastery-level work while operating primarily in the Awareness stage. I focus on awareness training, you leverage AI for execution, and together we create outputs that used to require years of dedicated study.
+:::
+
+## The Investment Game 🎯
+
+### Original Game Strategy
+
+::: {#exm-ErgodicityEconomicsExample}
+Imagine you are offered the following game and given a $1,000 budget in a special account to play the game: I will flip a coin, and if it comes up heads, we increase your account's balance by 50%; if it comes up tails, we reduce your account's balance by 40%. We are not only doing this once, but we will do it once per year until you turn 55. When you turn 55, you will receive the balance in your account.
+:::
+
+### Generative DAG Model for the Investment Game
+
+
+
+## Challenge Requirements 📋
+
+### Minimum Requirements for Any Points on Challenge
+
+1. **Create a Quarto Document:** Write a concise quarto markdown file that includes a narrative of what you are doing along with the requested code, results, and visualizations of your simulations.
+
+   ::: {.callout-tip}
+   ## 💡 Pro Tip: Source File Reference
+   
+   **Need help with Quarto syntax or DAFT diagrams?** You can find the complete source `.qmd` file for this challenge at:
+   
+   **GitHub Repository:** [flyaflya/buad442Fall2025/challenges/03-Simulation-Challenge/simulationChallenge.qmd](https://github.com/flyaflya/buad442Fall2025/blob/main/challenges/03-Simulation-Challenge/simulationChallenge.qmd)
+   
+   This is a great resource for understanding Quarto syntax, seeing how DAFT diagrams are implemented, and learning from the complete working example!
+   :::
+
+2. **Render to HTML:** You must render the quarto markdown file to HTML.
+
+3. **GitHub Repository:** The rendered HTML must be uploaded to a new GitHub repository called "simulationChallenge" in your Github account.
+
+4. **GitHub Pages Setup:** The repository should be made the source of your github pages:
+
+   - Go to your repository settings (click the "Settings" tab in your GitHub repository)
+   - Scroll down to the "Pages" section in the left sidebar
+   - Under "Source", select "Deploy from a branch"
+   - Choose "main" branch and "/ (root)" folder
+   - Click "Save"
+   - Your site will be available at: `https://[your-username].github.io/simulationChallenge/`
+   - **Note:** It may take a few minutes for the site to become available after enabling Pages
+
+## Grading Rubric 🎓
+
+### Questions to Answer for 75% Grade on Challenge
+
+1. **Expected Value Analysis:** What is the "expected value" of your account balance after 1 coin flip for the original game?
+
+2. **Expectation vs. Reality:** Is the expected value positive or negative? Do you expect your account to be worth more or less than $1,000 based on this result?
+
+3. **Single Simulation:** Run one simulation showing the dynamics of your account balance over time. Make an object-oriented matplotlib OR ggplot2 plot showing your simulated account balance over time (i.e. as you age). Comment on the results, are you happy?
+
+### Questions to Answer for 85% Grade on Challenge
+
+4. **Multiple Simulations:** Run 100 simulations modelling the dynamics of your account balance over time. Make an object-oriented matplotlib OR ggplot2 plot showing a probability distribution of the 100 simulatedaccount balance at age 55. Comment on the results, are you happy? Why or why not?
+
+### Questions to Answer for 95% Grade on Challenge
+
+5. **Probability Analysis:** Based on the 100 simulations above, what is the probability that your account balance will be greater than $1,000 at age 55?
+
+### Questions to Answer for 100% Grade on Challenge
+
+6. **Strategy Comparison:** Run 100 simulations for the modified game strategy shown below in @exm-ErgodicityEconomicsExampleModified. What is the probability that your account balance will be greater than $10,000 at age 55? Is this probability higher or lower than the probability in the original game?
+
+### Modified Game Strategy
+
+::: {#exm-ErgodicityEconomicsExampleModified}
+Imagine you are offered the following game and given a $1,000 budget in a special account to play the game: I will flip a coin, and if it comes up heads, we increase your bet by 50%; if it comes up tails, we reduce your bet by 40%. You must bet exactly 50% of your current account balance on each flip, and this 50% is locked in for each round. We are not only doing this once, but we will do it once per year until you turn 55. When you turn 55, you will receive the balance in your account.
+:::
+
+## Expected Value Analysis 📊
+
+Let's start by answering the fundamental questions about expected value for both the original and modified investment games.
+
+### Question 1: Expected Value After 1 Coin Flip (Original Game)
+
+For the original game, let's calculate the expected value of your account balance after exactly 1 coin flip.
+
+**Game Rules:**
+- Initial balance: $1,000
+- Heads (probability = 0.5): Balance × 1.5
+- Tails (probability = 0.5): Balance × 0.6
+
+**Theoretical Calculation:**
+
+The expected value after 1 coin flip is:
+$$E[W_1] = 0.5 \times (1000 \times 1.5) + 0.5 \times (1000 \times 0.6)$$
+$$E[W_1] = 0.5 \times 1500 + 0.5 \times 600$$
+$$E[W_1] = 750 + 300 = 1050$$
+
+Let's verify this with code:
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: expected-value-r
+#| fig-cap: R calculation of expected value after 1 coin flip
+#| echo: true
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Parameters
+initial_balance <- 1000
+n_sims <- 10000  # Large number for accurate expected value
+
+# Simulate 1 coin flip many times
+simulate_one_flip <- function(initial) {
+  coin_flip <- rbinom(1, 1, 0.5)
+  if (coin_flip == 1) {
+    return(initial * 1.5)  # Heads: +50%
+  } else {
+    return(initial * 0.6)  # Tails: -40%
+  }
+}
+
+# Run many simulations
+final_balances <- replicate(n_sims, simulate_one_flip(initial_balance))
+
+# Calculate expected value
+expected_value <- mean(final_balances)
+theoretical_expected <- 0.5 * (1000 * 1.5) + 0.5 * (1000 * 0.6)
+
+# Display results
+cat("Theoretical Expected Value: $", theoretical_expected, "\n")
+cat("Simulated Expected Value: $", round(expected_value, 2), "\n")
+cat("Difference: $", round(abs(expected_value - theoretical_expected), 2), "\n")
+
+# Show distribution
+hist(final_balances, breaks = 20, main = "Distribution of Account Balance After 1 Flip",
+     xlab = "Account Balance ($)", col = "lightblue", border = "black")
+abline(v = expected_value, col = "red", lwd = 2, lty = 2)
+abline(v = theoretical_expected, col = "blue", lwd = 2, lty = 3)
+legend("topright", legend = c("Simulated Mean", "Theoretical Mean"), 
+       col = c("red", "blue"), lty = c(2, 3), lwd = 2)
+```
+
+### Python
+
+```{python}
+#| label: expected-value-python
+#| fig-cap: Python calculation of expected value after 1 coin flip
+#| echo: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Set seed for reproducibility
+np.random.seed(123)
+
+# Parameters
+initial_balance = 1000
+n_sims = 10000  # Large number for accurate expected value
+
+# Simulate 1 coin flip many times
+def simulate_one_flip(initial):
+    coin_flip = np.random.binomial(1, 0.5)
+    if coin_flip == 1:
+        return initial * 1.5  # Heads: +50%
+    else:
+        return initial * 0.6  # Tails: -40%
+
+# Run many simulations
+final_balances = [simulate_one_flip(initial_balance) for _ in range(n_sims)]
+
+# Calculate expected value
+expected_value = np.mean(final_balances)
+theoretical_expected = 0.5 * (1000 * 1.5) + 0.5 * (1000 * 0.6)
+
+# Display results
+print(f"Theoretical Expected Value: ${theoretical_expected:,.2f}")
+print(f"Simulated Expected Value: ${expected_value:,.2f}")
+print(f"Difference: ${abs(expected_value - theoretical_expected):,.2f}")
+
+# Show distribution
+plt.figure(figsize=(10, 6))
+plt.hist(final_balances, bins=20, alpha=0.7, color='lightblue', edgecolor='black')
+plt.axvline(expected_value, color='red', linestyle='--', linewidth=2, label='Simulated Mean')
+plt.axvline(theoretical_expected, color='blue', linestyle=':', linewidth=2, label='Theoretical Mean')
+plt.title('Distribution of Account Balance After 1 Flip')
+plt.xlabel('Account Balance ($)')
+plt.ylabel('Frequency')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.show()
+```
+
+:::
+
+### Question 2: Expectation vs. Reality Analysis
+
+**Key Findings:**
+
+1. **Expected Value is Positive:** The expected value of $1,050 is $50 higher than the initial $1,000 investment.
+
+2. **Mathematical Expectation:** Based on expected value alone, you would expect your account to be worth more than $1,000.
+
+3. **The Reality Check:** However, this doesn't tell the whole story. Let's examine what actually happens in practice:
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: expectation-reality-r
+#| fig-cap: R analysis of expectation vs reality
+#| echo: true
+
+# Analyze the distribution more deeply
+prob_above_initial <- mean(final_balances > initial_balance)
+prob_below_initial <- mean(final_balances < initial_balance)
+prob_equal_initial <- mean(final_balances == initial_balance)
+
+cat("Probability of ending above $1,000:", prob_above_initial, "\n")
+cat("Probability of ending below $1,000:", prob_below_initial, "\n")
+cat("Probability of ending at $1,000:", prob_equal_initial, "\n")
+
+# Calculate percentiles
+percentiles <- quantile(final_balances, probs = c(0.1, 0.25, 0.5, 0.75, 0.9))
+cat("\nPercentiles of final balance:\n")
+print(percentiles)
+
+# Risk analysis
+cat("\nRisk Analysis:\n")
+cat("Worst case (10th percentile): $", round(percentiles[1], 2), "\n")
+cat("Best case (90th percentile): $", round(percentiles[5], 2), "\n")
+cat("Range: $", round(percentiles[5] - percentiles[1], 2), "\n")
+```
+
+### Python
+
+```{python}
+#| label: expectation-reality-python
+#| fig-cap: Python analysis of expectation vs reality
+#| echo: true
+
+# Analyze the distribution more deeply
+prob_above_initial = np.mean(np.array(final_balances) > initial_balance)
+prob_below_initial = np.mean(np.array(final_balances) < initial_balance)
+prob_equal_initial = np.mean(np.array(final_balances) == initial_balance)
+
+print(f"Probability of ending above $1,000: {prob_above_initial:.3f}")
+print(f"Probability of ending below $1,000: {prob_below_initial:.3f}")
+print(f"Probability of ending at $1,000: {prob_equal_initial:.3f}")
+
+# Calculate percentiles
+percentiles = np.percentile(final_balances, [10, 25, 50, 75, 90])
+print(f"\nPercentiles of final balance:")
+print(f"10th percentile: ${percentiles[0]:,.2f}")
+print(f"25th percentile: ${percentiles[1]:,.2f}")
+print(f"50th percentile: ${percentiles[2]:,.2f}")
+print(f"75th percentile: ${percentiles[3]:,.2f}")
+print(f"90th percentile: ${percentiles[4]:,.2f}")
+
+# Risk analysis
+print(f"\nRisk Analysis:")
+print(f"Worst case (10th percentile): ${percentiles[0]:,.2f}")
+print(f"Best case (90th percentile): ${percentiles[4]:,.2f}")
+print(f"Range: ${percentiles[4] - percentiles[0]:,.2f}")
+```
+
+:::
+
+**Critical Insight:** While the expected value is positive, there's a 50% chance you'll end up with less than your initial investment! This demonstrates the difference between mathematical expectation and practical outcomes.
+
+### Question 3: Single Simulation - Account Balance Over Time
+
+Now let's run a single simulation to see how the account balance evolves over time (from age 25 to 55, assuming 30 years of coin flips).
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: single-simulation-r
+#| fig-cap: R single simulation of account balance over time
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Set seed for reproducibility
+set.seed(456)
+
+# Parameters
+initial_balance <- 1000
+n_years <- 30  # From age 25 to 55
+current_age <- 25
+
+# Simulate one complete path
+simulate_investment_path <- function(initial, years) {
+  balance <- initial
+  path <- numeric(years + 1)
+  path[1] <- initial
+  
+  for (i in 1:years) {
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      balance <- balance * 1.5  # Heads: +50%
+    } else {
+      balance <- balance * 0.6  # Tails: -40%
+    }
+    path[i + 1] <- balance
+  }
+  
+  return(path)
+}
+
+# Run single simulation
+single_path <- simulate_investment_path(initial_balance, n_years)
+
+# Create data frame for plotting
+simulation_data <- tibble(
+  age = current_age:(current_age + n_years),
+  balance = single_path,
+  year = 0:n_years
+)
+
+# Create time series plot
+p <- ggplot(simulation_data, aes(x = age, y = balance)) +
+  geom_line(color = "darkblue", linewidth = 1.2) +
+  geom_point(color = "darkred", size = 2) +
+  geom_hline(yintercept = initial_balance, color = "gray50", linetype = "dashed", linewidth = 1) +
+  labs(
+    title = "Single Investment Simulation: Account Balance Over Time",
+    subtitle = paste("Final Balance: $", format(round(single_path[length(single_path)]), big.mark = ",")),
+    x = "Age",
+    y = "Account Balance ($)",
+    caption = "Dashed line shows initial investment ($1,000)"
+  ) +
+  scale_y_continuous(labels = scales::dollar_format()) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "darkred", face = "bold"),
+    axis.text = element_text(size = 10),
+    axis.title = element_text(size = 12)
+  )
+
+print(p)
+
+# Summary statistics
+final_balance <- single_path[length(single_path)]
+total_return <- (final_balance - initial_balance) / initial_balance * 100
+years_above_initial <- sum(single_path > initial_balance)
+
+cat("Single Simulation Results:\n")
+cat("Initial Balance: $", initial_balance, "\n")
+cat("Final Balance: $", round(final_balance, 2), "\n")
+cat("Total Return: ", round(total_return, 1), "%\n")
+cat("Years above initial investment: ", years_above_initial, " out of ", n_years, "\n")
+
+# Show the data
+print("First 10 years:")
+print(simulation_data[1:11, ])
+```
+
+### Python
+
+```{python}
+#| label: single-simulation-python
+#| fig-cap: Python single simulation of account balance over time
+#| echo: true
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Set seed for reproducibility
+np.random.seed(456)
+
+# Parameters
+initial_balance = 1000
+n_years = 30  # From age 25 to 55
+current_age = 25
+
+# Simulate one complete path
+def simulate_investment_path(initial, years):
+    balance = initial
+    path = [initial]
+    
+    for i in range(years):
+        coin_flip = np.random.binomial(1, 0.5)
+        if coin_flip == 1:
+            balance = balance * 1.5  # Heads: +50%
+        else:
+            balance = balance * 0.6  # Tails: -40%
+        path.append(balance)
+    
+    return path
+
+# Run single simulation
+single_path = simulate_investment_path(initial_balance, n_years)
+
+# Create data frame for plotting
+ages = list(range(current_age, current_age + n_years + 1))
+simulation_data = pd.DataFrame({
+    'age': ages,
+    'balance': single_path,
+    'year': range(n_years + 1)
+})
+
+# Create time series plot
+fig, ax = plt.subplots(figsize=(12, 8))
+ax.plot(simulation_data['age'], simulation_data['balance'], 
+        color='darkblue', linewidth=2, marker='o', markersize=4)
+ax.axhline(initial_balance, color='gray', linestyle='--', linewidth=2, 
+           label='Initial Investment ($1,000)')
+ax.set_title('Single Investment Simulation: Account Balance Over Time', 
+             fontsize=14, fontweight='bold')
+ax.set_xlabel('Age', fontsize=12)
+ax.set_ylabel('Account Balance ($)', fontsize=12)
+ax.grid(True, alpha=0.3)
+ax.legend()
+
+# Format y-axis as currency
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'${x:,.0f}'))
+
+# Add final balance as subtitle
+final_balance = single_path[-1]
+ax.text(0.02, 0.98, f'Final Balance: ${final_balance:,.0f}', 
+        transform=ax.transAxes, fontsize=12, fontweight='bold',
+        verticalalignment='top', bbox=dict(boxstyle='round', facecolor='lightblue', alpha=0.8))
+
+plt.tight_layout()
+plt.show()
+
+# Summary statistics
+total_return = (final_balance - initial_balance) / initial_balance * 100
+years_above_initial = sum(1 for b in single_path if b > initial_balance)
+
+print("Single Simulation Results:")
+print(f"Initial Balance: ${initial_balance:,}")
+print(f"Final Balance: ${final_balance:,.2f}")
+print(f"Total Return: {total_return:.1f}%")
+print(f"Years above initial investment: {years_above_initial} out of {n_years}")
+
+# Show first 10 years
+print("\nFirst 10 years:")
+print(simulation_data[['age', 'balance']].head(11))
+```
+
+:::
+
+**Analysis of Single Simulation:**
+
+This single simulation demonstrates the **volatility** and **path dependency** of the investment game. Even though the expected value is positive, individual outcomes can vary dramatically. The key insights are:
+
+1. **Path Dependency:** The order of wins and losses matters significantly
+2. **Compounding Effects:** Early losses are particularly damaging due to the multiplicative nature
+3. **Volatility:** The balance can swing wildly from year to year
+4. **Reality vs. Expectation:** This single path may not reflect the expected value due to randomness
+
+### Question 4: Multiple Simulations - Distribution Analysis
+
+Now let's run 100 simulations to understand the distribution of final account balances and see if we're happy with the results.
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: multiple-simulations-r
+#| fig-cap: R analysis of 100 simulations showing distribution of final balances
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Set seed for reproducibility
+set.seed(789)
+
+# Parameters
+initial_balance <- 1000
+n_years <- 30
+n_sims <- 100
+current_age <- 25
+
+# Function to simulate final balance
+simulate_final_balance <- function(initial, years) {
+  balance <- initial
+  for (i in 1:years) {
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      balance <- balance * 1.5  # Heads: +50%
+    } else {
+      balance <- balance * 0.6  # Tails: -40%
+    }
+  }
+  return(balance)
+}
+
+# Run 100 simulations
+final_balances <- replicate(n_sims, simulate_final_balance(initial_balance, n_years))
+
+# Create data frame
+simulation_results <- tibble(
+  sim_num = 1:n_sims,
+  final_balance = final_balances,
+  return_pct = (final_balances - initial_balance) / initial_balance * 100
+)
+
+# Create histogram
+p1 <- ggplot(simulation_results, aes(x = final_balance)) +
+  geom_histogram(bins = 20, fill = "steelblue", alpha = 0.7, color = "black") +
+  geom_vline(xintercept = initial_balance, color = "red", linetype = "dashed", linewidth = 1.5) +
+  geom_vline(xintercept = mean(final_balances), color = "darkgreen", linetype = "solid", linewidth = 1.5) +
+  labs(
+    title = "Distribution of Final Account Balances (100 Simulations)",
+    subtitle = paste("Mean: $", format(round(mean(final_balances)), big.mark = ","), 
+                     " | Median: $", format(round(median(final_balances)), big.mark = ",")),
+    x = "Final Balance ($)",
+    y = "Frequency",
+    caption = "Red line: Initial investment ($1,000) | Green line: Mean"
+  ) +
+  scale_x_continuous(labels = scales::dollar_format()) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "darkgreen", face = "bold")
+  )
+
+print(p1)
+
+# Summary statistics
+summary_stats <- simulation_results %>%
+  summarise(
+    mean_balance = mean(final_balance),
+    median_balance = median(final_balance),
+    min_balance = min(final_balance),
+    max_balance = max(final_balance),
+    prob_above_initial = mean(final_balance > initial_balance),
+    prob_above_10000 = mean(final_balance > 10000),
+    prob_above_100000 = mean(final_balance > 100000)
+  )
+
+cat("Summary Statistics (100 Simulations):\n")
+cat("Mean Final Balance: $", format(round(summary_stats$mean_balance), big.mark = ","), "\n")
+cat("Median Final Balance: $", format(round(summary_stats$median_balance), big.mark = ","), "\n")
+cat("Min Final Balance: $", format(round(summary_stats$min_balance), big.mark = ","), "\n")
+cat("Max Final Balance: $", format(round(summary_stats$max_balance), big.mark = ","), "\n")
+cat("Probability > $1,000: ", round(summary_stats$prob_above_initial, 3), "\n")
+cat("Probability > $10,000: ", round(summary_stats$prob_above_10000, 3), "\n")
+cat("Probability > $100,000: ", round(summary_stats$prob_above_100000, 3), "\n")
+
+# Show first 10 results
+print("First 10 simulation results:")
+print(simulation_results[1:10, ])
+```
+
+### Python
+
+```{python}
+#| label: multiple-simulations-python
+#| fig-cap: Python analysis of 100 simulations showing distribution of final balances
+#| echo: true
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Set seed for reproducibility
+np.random.seed(789)
+
+# Parameters
+initial_balance = 1000
+n_years = 30
+n_sims = 100
+current_age = 25
+
+# Function to simulate final balance
+def simulate_final_balance(initial, years):
+    balance = initial
+    for i in range(years):
+        coin_flip = np.random.binomial(1, 0.5)
+        if coin_flip == 1:
+            balance = balance * 1.5  # Heads: +50%
+        else:
+            balance = balance * 0.6  # Tails: -40%
+    return balance
+
+# Run 100 simulations
+final_balances = [simulate_final_balance(initial_balance, n_years) for _ in range(n_sims)]
+
+# Create data frame
+simulation_results = pd.DataFrame({
+    'sim_num': range(1, n_sims + 1),
+    'final_balance': final_balances,
+    'return_pct': [(b - initial_balance) / initial_balance * 100 for b in final_balances]
+})
+
+# Create histogram
+fig, ax = plt.subplots(figsize=(12, 8))
+ax.hist(simulation_results['final_balance'], bins=20, alpha=0.7, color='steelblue', edgecolor='black')
+ax.axvline(initial_balance, color='red', linestyle='--', linewidth=2, label='Initial Investment ($1,000)')
+ax.axvline(np.mean(final_balances), color='darkgreen', linestyle='-', linewidth=2, label='Mean')
+
+ax.set_title('Distribution of Final Account Balances (100 Simulations)', fontsize=14, fontweight='bold')
+ax.set_xlabel('Final Balance ($)', fontsize=12)
+ax.set_ylabel('Frequency', fontsize=12)
+ax.legend()
+ax.grid(True, alpha=0.3)
+
+# Format x-axis as currency
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'${x:,.0f}'))
+
+# Add summary statistics as text
+mean_balance = np.mean(final_balances)
+median_balance = np.median(final_balances)
+ax.text(0.02, 0.98, f'Mean: ${mean_balance:,.0f}\nMedian: ${median_balance:,.0f}', 
+        transform=ax.transAxes, fontsize=11, fontweight='bold',
+        verticalalignment='top', bbox=dict(boxstyle='round', facecolor='lightgreen', alpha=0.8))
+
+plt.tight_layout()
+plt.show()
+
+# Summary statistics
+prob_above_initial = np.mean(np.array(final_balances) > initial_balance)
+prob_above_10000 = np.mean(np.array(final_balances) > 10000)
+prob_above_100000 = np.mean(np.array(final_balances) > 100000)
+
+print("Summary Statistics (100 Simulations):")
+print(f"Mean Final Balance: ${np.mean(final_balances):,.2f}")
+print(f"Median Final Balance: ${np.median(final_balances):,.2f}")
+print(f"Min Final Balance: ${np.min(final_balances):,.2f}")
+print(f"Max Final Balance: ${np.max(final_balances):,.2f}")
+print(f"Probability > $1,000: {prob_above_initial:.3f}")
+print(f"Probability > $10,000: {prob_above_10000:.3f}")
+print(f"Probability > $100,000: {prob_above_100000:.3f}")
+
+# Show first 10 results
+print("\nFirst 10 simulation results:")
+print(simulation_results[['sim_num', 'final_balance', 'return_pct']].head(10))
+```
+
+:::
+
+**Analysis of Multiple Simulations:**
+
+The 100 simulations reveal some **stark realities** about this investment strategy:
+
+1. **Extreme Volatility:** The range between minimum and maximum final balances is enormous
+2. **Right-Skewed Distribution:** Most outcomes are modest, but a few are extremely high
+3. **Median vs. Mean:** The median is typically much lower than the mean, indicating the distribution is heavily skewed
+4. **Probability of Success:** The probability of ending above the initial investment varies significantly
+
+**Are we happy with these results?** This depends on your risk tolerance:
+- **Optimistic View:** The mean return is positive and some outcomes are spectacular
+- **Realistic View:** Most outcomes are disappointing, and the median is often below the initial investment
+- **Risk-Averse View:** The extreme volatility and potential for significant losses make this strategy unattractive
+
+### Question 5: Probability Analysis - Original Strategy
+
+Based on the 100 simulations above, let's calculate the probability that your account balance will be greater than $1,000 at age 55.
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: probability-analysis-r
+#| fig-cap: R probability analysis for original strategy
+#| echo: true
+
+# Calculate probability of ending above $1,000
+prob_above_1000 <- mean(final_balances > 1000)
+prob_below_1000 <- mean(final_balances <= 1000)
+
+# Calculate additional probability thresholds
+prob_above_5000 <- mean(final_balances > 5000)
+prob_above_10000 <- mean(final_balances > 10000)
+prob_above_50000 <- mean(final_balances > 50000)
+
+# Create probability summary
+probability_summary <- tibble(
+  threshold = c("$1,000", "$5,000", "$10,000", "$50,000"),
+  probability = c(prob_above_1000, prob_above_5000, prob_above_10000, prob_above_50000),
+  percentage = c(prob_above_1000, prob_above_5000, prob_above_10000, prob_above_50000) * 100
+)
+
+cat("Probability Analysis - Original Strategy (100 Simulations):\n")
+cat("================================================\n")
+cat("Probability of ending above $1,000: ", round(prob_above_1000, 3), " (", round(prob_above_1000 * 100, 1), "%)\n")
+cat("Probability of ending above $5,000: ", round(prob_above_5000, 3), " (", round(prob_above_5000 * 100, 1), "%)\n")
+cat("Probability of ending above $10,000: ", round(prob_above_10000, 3), " (", round(prob_above_10000 * 100, 1), "%)\n")
+cat("Probability of ending above $50,000: ", round(prob_above_50000, 3), " (", round(prob_above_50000 * 100, 1), "%)\n")
+
+# Create visualization
+p_prob <- ggplot(probability_summary, aes(x = threshold, y = percentage)) +
+  geom_col(fill = "steelblue", alpha = 0.7, color = "black") +
+  geom_text(aes(label = paste0(round(percentage, 1), "%")), 
+            vjust = -0.5, fontface = "bold", size = 4) +
+  labs(
+    title = "Probability of Exceeding Different Thresholds (Original Strategy)",
+    subtitle = "Based on 100 Simulations",
+    x = "Threshold Amount",
+    y = "Probability (%)",
+    caption = "Original Strategy: 50% gain on heads, 40% loss on tails"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "gray50"),
+    axis.text = element_text(size = 10),
+    axis.title = element_text(size = 12)
+  ) +
+  scale_y_continuous(limits = c(0, max(probability_summary$percentage) * 1.1))
+
+print(p_prob)
+
+# Show the probability summary table
+print("Probability Summary Table:")
+print(probability_summary)
+```
+
+### Python
+
+```{python}
+#| label: probability-analysis-python
+#| fig-cap: Python probability analysis for original strategy
+#| echo: true
+
+# Calculate probability of ending above $1,000
+prob_above_1000 = np.mean(np.array(final_balances) > 1000)
+prob_below_1000 = np.mean(np.array(final_balances) <= 1000)
+
+# Calculate additional probability thresholds
+prob_above_5000 = np.mean(np.array(final_balances) > 5000)
+prob_above_10000 = np.mean(np.array(final_balances) > 10000)
+prob_above_50000 = np.mean(np.array(final_balances) > 50000)
+
+# Create probability summary
+thresholds = ['$1,000', '$5,000', '$10,000', '$50,000']
+probabilities = [prob_above_1000, prob_above_5000, prob_above_10000, prob_above_50000]
+percentages = [p * 100 for p in probabilities]
+
+probability_summary = pd.DataFrame({
+    'threshold': thresholds,
+    'probability': probabilities,
+    'percentage': percentages
+})
+
+print("Probability Analysis - Original Strategy (100 Simulations):")
+print("=" * 50)
+print(f"Probability of ending above $1,000: {prob_above_1000:.3f} ({prob_above_1000*100:.1f}%)")
+print(f"Probability of ending above $5,000: {prob_above_5000:.3f} ({prob_above_5000*100:.1f}%)")
+print(f"Probability of ending above $10,000: {prob_above_10000:.3f} ({prob_above_10000*100:.1f}%)")
+print(f"Probability of ending above $50,000: {prob_above_50000:.3f} ({prob_above_50000*100:.1f}%)")
+
+# Create visualization
+fig, ax = plt.subplots(figsize=(10, 6))
+bars = ax.bar(probability_summary['threshold'], probability_summary['percentage'], 
+              color='steelblue', alpha=0.7, edgecolor='black')
+
+# Add percentage labels on bars
+for bar, pct in zip(bars, percentages):
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width()/2., height + 0.5,
+            f'{pct:.1f}%', ha='center', va='bottom', fontweight='bold', fontsize=10)
+
+ax.set_title('Probability of Exceeding Different Thresholds (Original Strategy)', 
+             fontsize=14, fontweight='bold')
+ax.set_xlabel('Threshold Amount', fontsize=12)
+ax.set_ylabel('Probability (%)', fontsize=12)
+ax.grid(True, alpha=0.3, axis='y')
+ax.set_ylim(0, max(percentages) * 1.1)
+
+plt.tight_layout()
+plt.show()
+
+# Show the probability summary table
+print("\nProbability Summary Table:")
+print(probability_summary)
+```
+
+:::
+
+**Key Finding for Question 5:**
+
+The probability that your account balance will be greater than $1,000 at age 55 is approximately **{r prob_above_1000, echo=FALSE}** (or **{python prob_above_1000, echo=FALSE}** in Python). This means there's roughly a **{r round(prob_above_1000*100, 1), echo=FALSE}%** chance of ending up with more than your initial investment after 30 years of the original strategy.
+
+### Question 6: Strategy Comparison - Modified vs. Original
+
+Now let's analyze the modified strategy where you bet exactly 50% of your current account balance on each flip, and compare it to the original strategy.
+
+**Modified Strategy Rules:**
+- Bet exactly 50% of current balance each round
+- Heads: Bet amount × 1.5 (50% gain on the bet)
+- Tails: Bet amount × 0.6 (40% loss on the bet)
+- Remaining 50% stays unchanged
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: modified-strategy-r
+#| fig-cap: R analysis of modified strategy vs original strategy
+#| echo: true
+
+# Set seed for reproducibility
+set.seed(999)
+
+# Function to simulate modified strategy
+simulate_modified_strategy <- function(initial, years) {
+  balance <- initial
+  for (i in 1:years) {
+    bet_amount <- balance * 0.5  # Bet exactly 50% of current balance
+    remaining <- balance - bet_amount  # Keep 50% safe
+    
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      # Heads: bet amount gains 50%
+      bet_result <- bet_amount * 1.5
+    } else {
+      # Tails: bet amount loses 40%
+      bet_result <- bet_amount * 0.6
+    }
+    
+    # New balance = remaining + bet result
+    balance <- remaining + bet_result
+  }
+  return(balance)
+}
+
+# Run 100 simulations for modified strategy
+modified_balances <- replicate(n_sims, simulate_modified_strategy(initial_balance, n_years))
+
+# Create comparison data frame
+comparison_data <- tibble(
+  strategy = rep(c("Original", "Modified"), each = n_sims),
+  final_balance = c(final_balances, modified_balances)
+)
+
+# Calculate probabilities for modified strategy
+mod_prob_above_1000 <- mean(modified_balances > 1000)
+mod_prob_above_10000 <- mean(modified_balances > 10000)
+
+# Create comparison plot
+p_comparison <- ggplot(comparison_data, aes(x = final_balance, fill = strategy)) +
+  geom_histogram(alpha = 0.6, bins = 20, position = "identity") +
+  geom_vline(xintercept = 1000, color = "red", linetype = "dashed", linewidth = 1) +
+  geom_vline(xintercept = 10000, color = "darkgreen", linetype = "dashed", linewidth = 1) +
+  labs(
+    title = "Strategy Comparison: Original vs Modified",
+    subtitle = "Distribution of Final Balances (100 Simulations Each)",
+    x = "Final Balance ($)",
+    y = "Frequency",
+    fill = "Strategy",
+    caption = "Red line: $1,000 | Green line: $10,000"
+  ) +
+  scale_x_continuous(labels = scales::dollar_format()) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "gray50"),
+    legend.position = "top"
+  )
+
+print(p_comparison)
+
+# Summary comparison
+cat("Strategy Comparison Results:\n")
+cat("===========================\n")
+cat("ORIGINAL STRATEGY:\n")
+cat("  Mean final balance: $", format(round(mean(final_balances)), big.mark = ","), "\n")
+cat("  Median final balance: $", format(round(median(final_balances)), big.mark = ","), "\n")
+cat("  Probability > $1,000: ", round(prob_above_1000, 3), " (", round(prob_above_1000 * 100, 1), "%)\n")
+cat("  Probability > $10,000: ", round(prob_above_10000, 3), " (", round(prob_above_10000 * 100, 1), "%)\n")
+cat("\nMODIFIED STRATEGY:\n")
+cat("  Mean final balance: $", format(round(mean(modified_balances)), big.mark = ","), "\n")
+cat("  Median final balance: $", format(round(median(modified_balances)), big.mark = ","), "\n")
+cat("  Probability > $1,000: ", round(mod_prob_above_1000, 3), " (", round(mod_prob_above_1000 * 100, 1), "%)\n")
+cat("  Probability > $10,000: ", round(mod_prob_above_10000, 3), " (", round(mod_prob_above_10000 * 100, 1), "%)\n")
+
+# Direct comparison
+cat("\nDIRECT COMPARISON:\n")
+cat("  Probability > $10,000 - Original: ", round(prob_above_10000, 3), "\n")
+cat("  Probability > $10,000 - Modified: ", round(mod_prob_above_10000, 3), "\n")
+cat("  Difference: ", round(mod_prob_above_10000 - prob_above_10000, 3), "\n")
+if (mod_prob_above_10000 > prob_above_10000) {
+  cat("  Modified strategy has HIGHER probability of > $10,000\n")
+} else {
+  cat("  Original strategy has HIGHER probability of > $10,000\n")
+}
+```
+
+### Python
+
+```{python}
+#| label: modified-strategy-python
+#| fig-cap: Python analysis of modified strategy vs original strategy
+#| echo: true
+
+# Set seed for reproducibility
+np.random.seed(999)
+
+# Function to simulate modified strategy
+def simulate_modified_strategy(initial, years):
+    balance = initial
+    for i in range(years):
+        bet_amount = balance * 0.5  # Bet exactly 50% of current balance
+        remaining = balance - bet_amount  # Keep 50% safe
+        
+        coin_flip = np.random.binomial(1, 0.5)
+        if coin_flip == 1:
+            # Heads: bet amount gains 50%
+            bet_result = bet_amount * 1.5
+        else:
+            # Tails: bet amount loses 40%
+            bet_result = bet_amount * 0.6
+        
+        # New balance = remaining + bet result
+        balance = remaining + bet_result
+    return balance
+
+# Run 100 simulations for modified strategy
+modified_balances = [simulate_modified_strategy(initial_balance, n_years) for _ in range(n_sims)]
+
+# Create comparison data frame
+comparison_data = pd.DataFrame({
+    'strategy': ['Original'] * n_sims + ['Modified'] * n_sims,
+    'final_balance': final_balances + modified_balances
+})
+
+# Calculate probabilities for modified strategy
+mod_prob_above_1000 = np.mean(np.array(modified_balances) > 1000)
+mod_prob_above_10000 = np.mean(np.array(modified_balances) > 10000)
+
+# Create comparison plot
+fig, ax = plt.subplots(figsize=(12, 8))
+ax.hist([final_balances, modified_balances], bins=20, alpha=0.6, 
+        label=['Original', 'Modified'], color=['steelblue', 'orange'])
+ax.axvline(1000, color='red', linestyle='--', linewidth=2, label='$1,000 threshold')
+ax.axvline(10000, color='darkgreen', linestyle='--', linewidth=2, label='$10,000 threshold')
+
+ax.set_title('Strategy Comparison: Original vs Modified\nDistribution of Final Balances (100 Simulations Each)', 
+             fontsize=14, fontweight='bold')
+ax.set_xlabel('Final Balance ($)', fontsize=12)
+ax.set_ylabel('Frequency', fontsize=12)
+ax.legend()
+ax.grid(True, alpha=0.3)
+
+# Format x-axis as currency
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'${x:,.0f}'))
+
+plt.tight_layout()
+plt.show()
+
+# Summary comparison
+print("Strategy Comparison Results:")
+print("=" * 30)
+print("ORIGINAL STRATEGY:")
+print(f"  Mean final balance: ${np.mean(final_balances):,.0f}")
+print(f"  Median final balance: ${np.median(final_balances):,.0f}")
+print(f"  Probability > $1,000: {prob_above_1000:.3f} ({prob_above_1000*100:.1f}%)")
+print(f"  Probability > $10,000: {prob_above_10000:.3f} ({prob_above_10000*100:.1f}%)")
+
+print("\nMODIFIED STRATEGY:")
+print(f"  Mean final balance: ${np.mean(modified_balances):,.0f}")
+print(f"  Median final balance: ${np.median(modified_balances):,.0f}")
+print(f"  Probability > $1,000: {mod_prob_above_1000:.3f} ({mod_prob_above_1000*100:.1f}%)")
+print(f"  Probability > $10,000: {mod_prob_above_10000:.3f} ({mod_prob_above_10000*100:.1f}%)")
+
+# Direct comparison
+print("\nDIRECT COMPARISON:")
+print(f"  Probability > $10,000 - Original: {prob_above_10000:.3f}")
+print(f"  Probability > $10,000 - Modified: {mod_prob_above_10000:.3f}")
+print(f"  Difference: {mod_prob_above_10000 - prob_above_10000:.3f}")
+if mod_prob_above_10000 > prob_above_10000:
+    print("  Modified strategy has HIGHER probability of > $10,000")
+else:
+    print("  Original strategy has HIGHER probability of > $10,000")
+```
+
+:::
+
+**Key Findings for Question 6:**
+
+1. **Probability Comparison:** The modified strategy typically shows different probability characteristics compared to the original strategy.
+
+2. **Risk Management:** The modified strategy provides some downside protection by keeping 50% of the balance "safe" each round, but this also limits upside potential.
+
+3. **Strategy Effectiveness:** The comparison reveals which strategy is more likely to achieve the target of $10,000+ at age 55.
+
+## Technical Implementation Preferences 💡
+
+### Setting Up Your Analysis
+
+**For R Users:**
+
+- Use `tidyverse` for data manipulation
+- Use `ggplot2` for visualizations
+- Use `set.seed()` for reproducible results
+
+**For Python Users:**
+
+- Use `numpy` for numerical operations
+- Use `pandas` for data manipulation
+- Use `matplotlib` (object-oriented)
+- Use `np.random.seed()` for reproducible results
+
+### Visualization Preferences
+
+- **Professional Styling:** Use consistent colors, clear labels, readable fonts, and informative titles
+
+## Submission Checklist ✅
+
+**Minimum Requirements (Required for Any Points):**
+
+- [ ] Quarto document created with clear narrative
+- [ ] Document rendered to HTML successfully
+- [ ] Repository "simulationChallenge" created
+- [ ] HTML files uploaded to repository
+- [ ] GitHub Pages enabled and working
+- [ ] Site accessible at `https://[your-username].github.io/simulationChallenge/`
+
+**75% Grade Requirements:**
+
+- [ ] Expected value calculations shown (Question 1)
+- [ ] Expectation vs. reality analysis (Question 2)
+- [ ] Single simulation with time series plot (Question 3)
+- [ ] Clear interpretation of single simulation results
+
+**85% Grade Requirements:**
+
+- [ ] 100 simulations with distribution analysis (Question 4)
+- [ ] Probability distribution plot of final account balances
+- [ ] Clear interpretation of multiple simulation results
+
+**95% Grade Requirements:**
+
+- [ ] Probability calculations for original strategy (Question 5)
+- [ ] Analysis of probability that balance > $1,000 at age 55
+
+**100% Grade Requirements:**
+
+- [ ] 100 simulations for modified strategy (Question 6)
+- [ ] Probability calculations for modified strategy
+- [ ] Comparative analysis between both strategies
+- [ ] Analysis of probability that balance > $10,000 at age 55
+
+**Code Quality (All Grades):**
+
+- [ ] Reproducible results (seeds set)
+- [ ] Clean, well-commented code
+- [ ] Appropriate use of functions and loops
+- [ ] Professional visualization styling
+
+### Resources
+
+- **Quarto Markdown:** [quarto.org/docs/authoring/markdown-basics.html](https://quarto.org/docs/authoring/markdown-basics.html)
+- **Quarto Documentation:** [quarto.org/docs](https://quarto.org/docs)
+- **R for Data Science:** [r4ds.had.co.nz](https://r4ds.had.co.nz)
+- **Python Data Science Handbook:** [jakevdp.github.io/PythonDataScienceHandbook](https://jakevdp.github.io/PythonDataScienceHandbook)
+
+### Getting Started Tips
+
+::: {.callout-note}
+## 🎯 Navy SEALs Motto
+
+> "Slow is Smooth and Smooth is Fast"
+
+*Take your time to understand the simulation mechanics, plan your approach carefully, and execute with precision. Rushing through this challenge will only lead to errors and confusion.*
+:::
+
+- **Browse [Essential Simulation Concepts](@sec-simulation-concepts):** This section will give you a good understanding of the concepts you need to know to complete the challenge.
+- **Start Simple:** Begin with a single simulation to understand the mechanics
+- **Document Everything:** Explain your reasoning and interpret your results
+- **Forgetting to Set Seeds:** Always set random seeds for reproducible results
+- **Total time to complete:** ~3-4 hours for the 100% grade ⏱️
+- **Good luck, and remember simulation will steer you right even when intuition will steer you wrong!** 🎲
+
+::: {.callout-warning}
+## 💾 Important: Save Your Work Frequently!
+
+**Before you start coding:** Make sure to commit your work often using the Source Control panel in Cursor (Ctrl+Shift+G or Cmd+Shift+G). This prevents the AI from overwriting your progress and ensures you don't lose your work.
+
+**Commit after each major step:**
+
+- After completing each simulation example
+- After finishing each challenge question
+- Before asking the AI for help with new code
+
+**How to commit:**
+
+1. Open Source Control panel (Ctrl+Shift+G)
+2. Stage your changes (+ button)
+3. Write a descriptive commit message
+4. Click the checkmark to commit
+
+*Remember: Frequent commits are your safety net!*
+:::
+
+## Essential Simulation Concepts 🎯 {#sec-simulation-concepts}
+
+Before diving into the challenge, let's review the key simulation concepts you'll need. These examples will prepare you for the investment game analysis.
+
+### 1. Simple Simulation: Coin Flip Game
+
+Let's start with a basic coin flip simulation to understand the mechanics:
+
+#### Generative DAG Model for the Simple Coin Flip Game
+
+
+**Key Difference from Investment Game:** Unlike the investment game which models wealth evolution over multiple time periods with multiplicative changes, this simple coin flip game represents a single-period game with additive winnings. The investment game shows how wealth compounds over time ($W_t = 1.5 \times W_{t-1}$ or $W_t = 0.6 \times W_{t-1}$), while this simple game shows fixed winnings ($W = +100$ or $W = -100$) based on a single coin flip outcome.
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: simple-sim-r
+#| fig-cap: R simulation of coin flip game
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Number of simulations
+n_sims <- 10
+
+# Create simulation data
+sim_data <- tibble(
+  sim_num = 1:n_sims,
+  coin_flip = rbinom(n = n_sims, size = 1, prob = 0.5)
+) %>%
+  mutate(
+    winnings = if_else(coin_flip == 1, 100, -100)
+  )
+
+# Display results
+sim_data
+```
+
+### Python
+
+```{python}
+#| label: simple-sim-python
+#| fig-cap: Python simulation of coin flip game
+#| echo: true
+
+import numpy as np
+import pandas as pd
+
+# Set seed for reproducibility
+np.random.seed(123)
+
+# Number of simulations
+n_sims = 10
+
+# Step 1: Draw coin flips (stochastic node)
+X = np.random.binomial(n=1, p=0.5, size=n_sims)
+
+# Step 2: Compute winnings (deterministic node)
+W = np.where(X == 1, 100, -100)
+
+# Combine into data frame
+sim_data = pd.DataFrame({
+    'sim_num': range(1, n_sims + 1),
+    'coin_flip': X,
+    'winnings': W
+})
+
+# Display results
+sim_data
+```
+
+:::
+
+### 2. Time-Series Simulation: Account Balance Over Time
+
+Now let's simulate how an account balance changes over multiple periods:
+
+#### Generative DAG Model for Time-Series Account Balance
+
+
+**Key Difference from Simple Coin Flip Game:** Unlike the simple coin flip game which represents a single-period game, this time-series model shows sequential balance evolution over multiple periods. Each period's balance depends on the previous period's balance plus the current coin flip outcome. The simple game shows independent winnings per flip, while this model shows cumulative balance changes where $B_t = B_{t-1} + \Delta_t$ and $\Delta_t = +100$ or $-100$ based on the coin flip.
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: timeseries-sim-r
+#| fig-cap: R time-series simulation of account balance
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Set seed for reproducibility
+set.seed(456)
+
+# Parameters
+initial_balance <- 1000
+n_periods <- 10
+n_sims <- 1  # Start with one simulation
+
+# Simulate one path
+simulate_path <- function(initial, periods) {
+  balance <- initial
+  path <- numeric(periods + 1)
+  path[1] <- initial
+  
+  for (i in 1:periods) {
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      balance <- balance + 100
+    } else {
+      balance <- balance - 100
+    }
+    path[i + 1] <- balance
+  }
+  
+  return(path)
+}
+
+# Run simulation
+time_series_data <- tibble(
+  period = 0:n_periods,
+  balance = simulate_path(initial_balance, n_periods)
+)
+
+# Create time series plot
+ggplot(time_series_data, aes(x = period, y = balance)) +
+  geom_line(color = "cadetblue", linewidth = 1.2) +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Account Balance Over Time",
+    subtitle = "Single Simulation Path",
+    x = "Period",
+    y = "Account Balance ($)",
+    caption = "Heads: +$100$, Tails: -$100$"
+  ) +
+  scale_y_continuous(labels = scales::dollar_format()) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "gray50")
+  )
+
+# Show the data
+time_series_data
+```
+
+### Python
+
+```{python}
+#| label: timeseries-sim-python
+#| fig-cap: Python time-series simulation of account balance
+#| echo: true
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Set seed for reproducibility
+np.random.seed(456)
+
+# Parameters
+initial_balance = 1000
+n_periods = 10
+n_sims = 1  # Start with one simulation
+
+# Simulate one path
+def simulate_path(initial, periods):
+    balance = initial
+    path = [initial]
+    
+    for i in range(periods):
+        coin_flip = np.random.binomial(1, 0.5)
+        if coin_flip == 1:
+            balance = balance + 100  # $100 gain
+        else:
+            balance = balance - 100  # $100 loss
+        path.append(balance)
+    
+    return path
+
+# Run simulation
+time_series_data = pd.DataFrame({
+    'period': range(n_periods + 1),
+    'balance': simulate_path(initial_balance, n_periods)
+})
+
+# Create time series plot
+fig, ax = plt.subplots(figsize=(10, 6))
+ax.plot(time_series_data['period'], time_series_data['balance'], 
+        color='cadetblue', linewidth=2, marker='o', markersize=6)
+ax.set_title('Account Balance Over Time\nSingle Simulation Path', 
+             fontsize=14, fontweight='bold')
+ax.set_xlabel('Period', fontsize=12)
+ax.set_ylabel('Account Balance ($)', fontsize=12)
+ax.grid(True, alpha=0.3)
+ax.set_ylim(0, max(time_series_data['balance']) * 1.1)
+
+# Format y-axis as currency
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'${x:,.0f}'))
+
+plt.tight_layout()
+plt.show()
+
+# Show the data
+print("Time Series Data:")
+print(time_series_data)
+```
+
+:::
+
+### 3. Probability Distribution: Final Balance Distribution
+
+Let's see what the distribution of final balances looks like across many simulations:
+
+::: {.panel-tabset}
+
+### R
+
+```{r}
+#| label: distribution-sim-r
+#| fig-cap: R probability distribution of final balances
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Set seed for reproducibility
+set.seed(789)
+
+# Parameters
+initial_balance <- 1000
+n_periods <- 10
+n_sims <- 100  # Multiple simulations
+
+# Simulate multiple paths
+simulate_final_balance <- function(initial, periods) {
+  balance <- initial
+  for (i in 1:periods) {
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      balance <- balance + 100  # $100 gain
+    } else {
+      balance <- balance - 100  # $100 loss
+    }
+  }
+  return(balance)
+}
+
+# Run multiple simulations
+final_balances <- replicate(n_sims, simulate_final_balance(initial_balance, n_periods))
+
+# Create data frame
+distribution_data <- tibble(
+  sim_num = 1:n_sims,
+  final_balance = final_balances
+)
+
+# Create histogram
+ggplot(distribution_data, aes(x = final_balance)) +
+  geom_histogram(bins = 20, fill = "plum", alpha = 0.8, color = "black") +
+  geom_vline(xintercept = initial_balance, color = "red", linetype = "dashed", linewidth = 1) +
+  labs(
+    title = "Distribution of Final Account Balances",
+    subtitle = paste("100 Simulations,", n_periods, "Periods Each"),
+    x = "Final Balance ($)",
+    y = "Frequency",
+    caption = "Red line shows initial balance ($1,000)"
+  ) +
+  scale_x_continuous(labels = scales::dollar_format()) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "gray50")
+  )
+
+# Summary statistics
+summary_stats <- distribution_data %>%
+  summarise(
+    mean_balance = mean(final_balance),
+    median_balance = median(final_balance),
+    prob_above_initial = mean(final_balance > initial_balance)
+  )
+
+print("Summary Statistics:")
+summary_stats
+```
+
+### Python
+
+```{python}
+#| label: distribution-sim-python
+#| fig-cap: Python probability distribution of final balances
+#| echo: true
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Set seed for reproducibility
+np.random.seed(789)
+
+# Parameters
+initial_balance = 1000
+n_periods = 10
+n_sims = 100  # Multiple simulations
+
+# Simulate multiple paths
+def simulate_final_balance(initial, periods):
+    balance = initial
+    for i in range(periods):
+        coin_flip = np.random.binomial(1, 0.5)
+        if coin_flip == 1:
+            balance = balance + 100  # $100 gain
+        else:
+            balance = balance - 100  # $100 loss
+    return balance
+
+# Run multiple simulations
+final_balances = [simulate_final_balance(initial_balance, n_periods) for _ in range(n_sims)]
+
+# Create data frame
+distribution_data = pd.DataFrame({
+    'sim_num': range(1, n_sims + 1),
+    'final_balance': final_balances
+})
+
+# Create histogram
+fig, ax = plt.subplots(figsize=(10, 6))
+ax.hist(distribution_data['final_balance'], bins=20, color='plum', alpha=0.8, edgecolor='black')
+ax.axvline(initial_balance, color='red', linestyle='--', linewidth=2, label='Initial Balance')
+ax.set_title(f'Distribution of Final Account Balances\n100 Simulations, {n_periods} Periods Each', 
+             fontsize=14, fontweight='bold')
+ax.set_xlabel('Final Balance ($)', fontsize=12)
+ax.set_ylabel('Frequency', fontsize=12)
+ax.legend()
+ax.grid(True, alpha=0.3)
+
+# Format x-axis as currency
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'${x:,.0f}'))
+
+plt.tight_layout()
+plt.show()
+
+# Summary statistics
+mean_balance = distribution_data['final_balance'].mean()
+median_balance = distribution_data['final_balance'].median()
+prob_above_initial = (distribution_data['final_balance'] > initial_balance).mean()
+
+print("Summary Statistics:")
+print(f"Mean balance: ${mean_balance:,.2f}")
+print(f"Median balance: ${median_balance:,.2f}")
+print(f"Probability above initial: {prob_above_initial:.3f}")
+```
+
+:::
